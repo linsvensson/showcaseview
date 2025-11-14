@@ -10,6 +10,7 @@ class Detail extends StatefulWidget {
 
 class _DetailState extends State<Detail> {
   final GlobalKey _one = GlobalKey();
+  final GlobalKey _two = GlobalKey();
   BuildContext? myContext;
 
   // This is optional but if you need different configuration in
@@ -19,19 +20,19 @@ class _DetailState extends State<Detail> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => showcaseDetailScope
-        ..startShowCase([_one], delay: const Duration(milliseconds: 200))
-        ..addOnFinishCallback(_onShowcaseFinished)
-        ..addOnDismissCallback(_onShowcaseDismissed),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => showcaseDetailScope
+      ..startShowCase([_one, _two], delay: const Duration(milliseconds: 200))
+      ..addOnFinishCallback(_onShowcaseFinished)
+      ..addOnDismissCallback(_onShowcaseDismissed)
+      ..addOnCompleteCallback(_onShowcaseComplete));
   }
 
   @override
   void dispose() {
     showcaseDetailScope
       ..removeOnFinishCallback(_onShowcaseFinished)
-      ..removeOnDismissCallback(_onShowcaseDismissed);
+      ..removeOnDismissCallback(_onShowcaseDismissed)
+      ..removeOnCompleteCallback(_onShowcaseComplete);
     super.dispose();
   }
 
@@ -41,6 +42,10 @@ class _DetailState extends State<Detail> {
 
   void _onShowcaseDismissed(GlobalKey? dismissedAt) {
     debugPrint("Showcase dismissed $dismissedAt");
+  }
+
+  void _onShowcaseComplete(int? index, GlobalKey? key) {
+    debugPrint("Showcase completed index $index key $key");
   }
 
   @override
@@ -101,11 +106,36 @@ class _DetailState extends State<Detail> {
             const SizedBox(
               height: 16,
             ),
+            Showcase(
+              key: _two,
+              title: 'Sub title',
+              description: 'Desc',
+              floatingActionWidget: FloatingActionWidget(
+                left: 16,
+                bottom: 16,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xffEE5366),
+                    ),
+                    onPressed: showcaseDetailScope.dismiss,
+                    child: const Text(
+                      'Close Showcase',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              child:
             const Text(
               'Hi, you have new Notification from flutter group, open '
               'slack and check it out',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-            ),
+            )),
             const SizedBox(
               height: 16,
             ),
